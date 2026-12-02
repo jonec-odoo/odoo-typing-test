@@ -106,7 +106,7 @@ a { color: var(--accent); }
     background: color-mix(in srgb, var(--card) 80%, transparent);
     font-weight: bold;
 }
-#game.unfocused .focus-overlay { display: flex; }
+#game.paused .focus-overlay { display: flex; }
 
 /* ---------- Results ---------- */
 .scores { display: flex; flex-wrap: wrap; gap: 2rem; }

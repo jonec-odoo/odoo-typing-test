@@ -1,6 +1,6 @@
 // main.js — connects the page to the passage loader, the game, and the stats.
 
-import { loadRandomPassage } from './passage.js';
+import { loadNextDailyPassage } from './passage.js';
 import { TypingGame, TEST_SECONDS } from './typing.js';
 import { computeStats, displayChar } from './stats.js';
 
@@ -25,10 +25,10 @@ async function nextModel() {
     game?.stop();
     el.results.hidden = true;
     el.passage.textContent = '';
-    el.source.textContent = 'Loading a random Odoo 19.0 model from GitHub…';
+    el.source.textContent = 'Loading today’s Odoo 19.0 model from GitHub…';
 
     try {
-        currentPassage = await loadRandomPassage();
+        currentPassage = await loadNextDailyPassage();
     } catch (error) {
         el.source.textContent = `${error.message} Check your connection and press Esc to try again.`;
         return;
@@ -53,9 +53,9 @@ function startGame() {
 
 // ---------- Source link ----------
 
-/** Show a link to the class on GitHub. */
+/** Show which daily passage this is, and a link to the class on GitHub. */
 function renderSourceLink(passage) {
-    el.source.textContent = '';
+    el.source.textContent = `Daily test ${passage.day} (UTC) · #${passage.number} · `;
     const link = addElement(el.source, 'a', `${passage.className} · ${passage.path} on GitHub →`);
     link.href = passage.githubUrl;
     link.target = '_blank';
@@ -119,9 +119,18 @@ document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') nextModel();
 });
 
-// Show a "click to focus" overlay whenever the hidden input loses focus.
-el.keyInput.addEventListener('blur', () => el.gameCard.classList.add('unfocused'));
-el.keyInput.addEventListener('focus', () => el.gameCard.classList.remove('unfocused'));
+// Clicking outside the box mid-test pauses the timer and shows the "click here" overlay.
+// Before the first key and after the results appear, losing focus does nothing.
+el.keyInput.addEventListener('blur', () => {
+    if (game?.isInProgress()) {
+        game.pause();
+        el.gameCard.classList.add('paused');
+    }
+});
+el.keyInput.addEventListener('focus', () => {
+    el.gameCard.classList.remove('paused');
+    game?.resume();
+});
 el.gameCard.addEventListener('click', () => el.keyInput.focus());
 
 el.nextButton.addEventListener('click', nextModel);

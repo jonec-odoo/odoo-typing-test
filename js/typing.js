@@ -4,6 +4,7 @@
 //  - The timer starts on the first typed character and runs for TEST_SECONDS.
 //  - A wrong character does not advance the cursor; type the right one to move on.
 //  - After a correct Enter, the next line's indentation is filled in automatically.
+//  - The timer pauses while the typing box is not focused, and resumes when it is.
 
 export const TEST_SECONDS = 60;
 
@@ -19,10 +20,14 @@ export class TypingGame {
 
         this.position = 0;          // index of the next character to type
         this.currentHadError = false;
-        this.startedAt = null;
-        this.endedAt = null;
+        this.started = false;
         this.finished = false;
         this.timerId = null;
+
+        // Time is counted in runs between pauses:
+        // finishedRunsMs = total of earlier runs, runningSince = start of the current run (null when paused).
+        this.finishedRunsMs = 0;
+        this.runningSince = null;
 
         // Statistics, read by stats.js
         this.keystrokes = 0;
@@ -37,7 +42,8 @@ export class TypingGame {
     /** Handle one typed character ('\n' for Enter). */
     handleChar(typed) {
         if (this.finished) return;
-        if (this.startedAt === null) this.start();
+        if (!this.started) this.start();
+        if (this.isPaused()) this.resume();
 
         const expected = this.text[this.position];
         this.keystrokes++;
@@ -88,9 +94,31 @@ export class TypingGame {
     }
 
     start() {
-        this.startedAt = performance.now();
-        this.timerId = setInterval(() => this.tick(), 100);
+        this.started = true;
+        this.resume();
         this.callbacks.onStart();
+    }
+
+    /** True once typing has begun and the test is not over yet. */
+    isInProgress() {
+        return this.started && !this.finished;
+    }
+
+    isPaused() {
+        return this.isInProgress() && this.runningSince === null;
+    }
+
+    pause() {
+        if (this.runningSince === null) return; // already paused
+        this.finishedRunsMs += performance.now() - this.runningSince;
+        this.runningSince = null;
+        clearInterval(this.timerId);
+    }
+
+    resume() {
+        if (!this.isPaused()) return;
+        this.runningSince = performance.now();
+        this.timerId = setInterval(() => this.tick(), 100);
     }
 
     tick() {
@@ -100,22 +128,23 @@ export class TypingGame {
     }
 
     finish() {
-        this.endedAt = performance.now();
         this.stop();
         this.callbacks.onFinish(this);
     }
 
-    /** Stop the timer without reporting results (used when switching passages). */
+    /** Stop the timer for good without reporting results (used when switching passages). */
     stop() {
+        this.pause();
         this.finished = true;
-        clearInterval(this.timerId);
     }
 
-    /** Milliseconds spent typing, capped at the test length. */
+    /** Milliseconds spent typing (paused time excluded), capped at the test length. */
     elapsedMs() {
-        if (this.startedAt === null) return 0;
-        const end = this.endedAt ?? performance.now();
-        return Math.min(end - this.startedAt, TEST_SECONDS * 1000);
+        let total = this.finishedRunsMs;
+        if (this.runningSince !== null) {
+            total += performance.now() - this.runningSince;
+        }
+        return Math.min(total, TEST_SECONDS * 1000);
     }
 }
 

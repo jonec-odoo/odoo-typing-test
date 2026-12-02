@@ -62,6 +62,13 @@ def new_model_classes(file_path):
             yield node.name
 
 
+def is_test_code(file_path):
+    """True for test fixtures: a test-only module (test_orm, test_mail, ...)
+    or a test file inside a regular module (e.g. html_editor/models/test_models.py)."""
+    module_name = file_path.parent.parent.name  # <module>/models/<file>.py
+    return module_name.startswith("test_") or file_path.name.startswith("test_")
+
+
 def main():
     if len(sys.argv) != 2:
         sys.exit(__doc__)
@@ -72,6 +79,8 @@ def main():
     entries = []
     for pattern in MODEL_FILE_PATTERNS:
         for file_path in sorted(odoo_dir.glob(pattern)):
+            if is_test_code(file_path):
+                continue
             relative_path = file_path.relative_to(odoo_dir).as_posix()
             for class_name in new_model_classes(file_path):
                 entries.append({"path": relative_path, "class": class_name})

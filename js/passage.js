@@ -1,4 +1,4 @@
-// passage.js — picks a random Odoo 19.0 model and fetches its code live from GitHub.
+// passage.js — picks today's Odoo 19.0 model (the same for everyone) and fetches its code live from GitHub.
 //
 // models.json lists eligible files and class names (built by tools/build_index.py).
 // The code is read from the raw file on odoo/odoo, branch 19.0.
@@ -11,18 +11,62 @@ const MAX_ATTEMPTS = 5;     // a file may have moved on 19.0 since models.json w
 
 let modelIndex = null;
 
-/** Load a random model passage, trying another one if a fetch or parse fails. */
-export async function loadRandomPassage() {
+// Daily sequence: passage #1, #2, #3… of today. Everyone gets the same sequence on the same day.
+let currentDay = null;
+let passageNumber = 0; // number of the last passage shown today
+
+/**
+ * Load the next passage of today's daily sequence.
+ * Returns the passage plus { day, number }.
+ */
+export async function loadNextDailyPassage() {
     const index = await getModelIndex();
+
+    const today = todayUtc();
+    if (today !== currentDay) {
+        currentDay = today;
+        passageNumber = 0;
+    }
+
     for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
-        const entry = index[Math.floor(Math.random() * index.length)];
+        const number = passageNumber + attempt;
+        const entry = pickEntry(index, today, number);
         try {
-            return await loadPassage(entry);
+            const passage = await loadPassage(entry);
+            passageNumber = number;
+            return { ...passage, day: today, number };
         } catch (error) {
+            // fetch() throws a TypeError when the network is down. Stop here instead of
+            // skipping ahead, so this user stays in step with everyone else's sequence.
+            if (error instanceof TypeError) throw error;
             console.warn(`Skipping ${entry.path} (${entry.class}):`, error.message);
         }
     }
     throw new Error(`Could not load a model from GitHub after ${MAX_ATTEMPTS} attempts.`);
+}
+
+/** Today's date in UTC, e.g. "2026-12-02", so the day changes at the same moment for everyone. */
+function todayUtc() {
+    return new Date().toISOString().slice(0, 10);
+}
+
+/** Pick the entry for passage `number` of `day`. Same day and number → same entry, on every computer. */
+function pickEntry(index, day, number) {
+    const seed = hashString(`${day}#${number}`);
+    return index[seed % index.length];
+}
+
+/**
+ * Turn a string into a whole number between 0 and 2^32 - 1 (the FNV-1a hash).
+ * Tiny changes in the text ("…#1" vs "…#2") give very different numbers.
+ */
+function hashString(text) {
+    let hash = 2166136261;
+    for (let i = 0; i < text.length; i++) {
+        hash ^= text.charCodeAt(i);
+        hash = Math.imul(hash, 16777619); // 32-bit multiply
+    }
+    return hash >>> 0; // read as an unsigned number
 }
 
 /**

@@ -2,18 +2,18 @@
 
 A one-minute typing test using real model classes from [odoo/odoo](https://github.com/odoo/odoo) **19.0** (Community only).
 
-- Press any key to start; the timer runs for 60 seconds.
+- Press any key to start; the timer runs for 60 seconds. Clicking outside the typing box pauses it until you click back in.
 - Indentation after Enter is filled in for you. A wrong key does not advance; type the right one to continue.
 - Results: words per minute (5 characters = 1 word), accuracy, and your most-missed characters.
 - A link above the passage opens the class on GitHub at the right line.
-- Press **Esc** at any time for another model.
+- **Daily test:** the passage is chosen from the UTC date, so everyone gets the same one each day. Press **Esc** (or "Next model") for passage #2, #3, … of the same daily sequence, which is also the same for everyone.
 
 ## How it works
 
 | File | Role |
 |---|---|
 | `models.json` | List of eligible files and class names (no code). |
-| `js/passage.js` | Picks a random entry and fetches the file live from `raw.githubusercontent.com/odoo/odoo/19.0/`, then extracts the class to type. |
+| `js/passage.js` | Picks the day's entry (hash of the UTC date and passage number) and fetches the file live from `raw.githubusercontent.com/odoo/odoo/19.0/`, then extracts the class to type. |
 | `js/typing.js` | The game: per-character checking, auto-indent, timer. |
 | `js/stats.js` | WPM, accuracy, struggled characters. |
 | `js/main.js` | Connects the page to the modules above. |
