@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Odoo Typing Test</title>
+    <link rel="stylesheet" href="style.css">
+    <script type="module" src="js/main.js"></script>
+</head>
+<body>
+    <header>
+        <h1>Odoo Typing Test</h1>
+        <p>Type a real model class from <a href="https://github.com/odoo/odoo/tree/19.0">odoo/odoo 19.0</a> for one minute.</p>
+    </header>
+
+    <main>
+        <!-- Link to the class being typed; filled in by main.js -->
+        <p id="source" aria-live="polite"></p>
+
+        <!-- The typing area -->
+        <section id="game" class="card">
+            <div class="hud">
+                <span id="hint">Start typing to begin. Indentation is filled in for you.</span>
+                <span class="timer"><span id="timer">60</span> s</span>
+            </div>
+            <pre id="passage"></pre>
+            <div class="focus-overlay">Click here to keep typing</div>
+            <input id="key-input" type="text" aria-label="Typing input"
+                   autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+        </section>
+
+        <!-- Shown when the minute is up or the passage is done -->
+        <section id="results" class="card" hidden>
+            <div class="scores">
+                <div><span id="result-wpm" class="big"></span> WPM</div>
+                <div><span id="result-accuracy" class="big"></span> accuracy</div>
+            </div>
+            <p id="result-chars"></p>
+            <h3>Most struggled-with characters</h3>
+            <ul id="result-struggled"></ul>
+            <div class="buttons">
+                <button id="next-button" type="button">Next model (Esc)</button>
+                <button id="retry-button" type="button" class="secondary">Retry same model</button>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        Code is fetched live from github.com/odoo/odoo (branch 19.0, Community only). Press Esc anytime for another model.
+    </footer>
+</body>
+</html>

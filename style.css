@@ -1,0 +1,139 @@
+/* Colors: light by default, dark when the system prefers it. */
+:root {
+    --bg: #f7f7f9;
+    --card: #ffffff;
+    --text: #1f1f24;
+    --muted: #8a8a95;
+    --accent: #714b67;      /* Odoo purple */
+    --correct: #1f1f24;
+    --corrected: #b26a00;   /* typed right after at least one mistake */
+    --wrong-bg: #f8d0d0;
+    --current-bg: #e6dbe3;
+    --border: #e2e2e8;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg: #16161a;
+        --card: #202026;
+        --text: #ececf1;
+        --muted: #6f6f7a;
+        --accent: #c39bb8;
+        --correct: #ececf1;
+        --corrected: #f0a640;
+        --wrong-bg: #6b2a2a;
+        --current-bg: #4a3a46;
+        --border: #33333b;
+    }
+}
+
+body {
+    margin: 0;
+    padding: 1.5rem 1rem;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.5 system-ui, sans-serif;
+}
+
+/* Wide enough for a 120-character line of code at the passage font size. */
+header, main, footer {
+    max-width: 90rem;
+    margin: 0 auto;
+}
+
+h1 { margin: 0; color: var(--accent); }
+header p { margin-top: 0.25rem; }
+a { color: var(--accent); }
+
+.card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1rem 1.25rem;
+    margin-top: 1rem;
+}
+
+/* ---------- Source link ---------- */
+#source { margin: 1rem 0 0; font-family: ui-monospace, Menlo, Consolas, monospace; }
+
+/* ---------- Typing area ---------- */
+#game { position: relative; cursor: text; }
+
+.hud {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    color: var(--muted);
+    margin-bottom: 0.5rem;
+}
+.timer { font-weight: bold; color: var(--accent); font-size: 1.25rem; }
+
+#passage {
+    margin: 0;
+    max-height: 28em;
+    overflow-y: auto;
+    /* Keep indentation, but wrap the rare very long line instead of scrolling sideways. */
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font: 15px/1.6 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    color: var(--muted);   /* not typed yet */
+}
+
+#passage .correct   { color: var(--correct); }
+#passage .corrected { color: var(--corrected); }
+#passage .skipped   { color: var(--correct); } /* auto-filled indentation */
+#passage .current   { background: var(--current-bg); border-radius: 2px; }
+#passage .wrong     { background: var(--wrong-bg); }
+
+/* The real input is invisible; it only collects keystrokes. */
+#key-input {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.focus-overlay {
+    display: none;
+    position: absolute;
+    inset: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--card) 80%, transparent);
+    font-weight: bold;
+}
+#game.unfocused .focus-overlay { display: flex; }
+
+/* ---------- Results ---------- */
+.scores { display: flex; flex-wrap: wrap; gap: 2rem; }
+.big { font-size: 2.5rem; font-weight: bold; color: var(--accent); }
+#results h3 { margin-bottom: 0.25rem; }
+#result-struggled { padding-left: 1.25rem; }
+
+kbd {
+    display: inline-block;
+    min-width: 1.5em;
+    text-align: center;
+    padding: 0 0.3em;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+}
+
+.buttons { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
+button {
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--accent);
+    border-radius: 6px;
+    background: var(--accent);
+    color: var(--card);
+    font: inherit;
+    cursor: pointer;
+}
+button.secondary { background: transparent; color: var(--accent); }
+
+footer { margin-top: 1.5rem; color: var(--muted); font-size: 0.85rem; }
