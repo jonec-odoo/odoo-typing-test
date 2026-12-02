@@ -1,6 +1,6 @@
 # Odoo Typing Test
 
-A one-minute typing test using real model classes from [odoo/odoo](https://github.com/odoo/odoo) **19.0** (Community only).
+A one-minute typing test using real model classes from [odoo/odoo](https://github.com/odoo/odoo) **19.0** (Community only), live on https://jonec-odoo.github.io/odoo-typing-test/.
 
 - Press any key to start; the timer runs for 60 seconds. Clicking outside the typing box pauses it until you click back in.
 - Indentation after Enter is filled in for you. A wrong key does not advance; type the right one to continue.
